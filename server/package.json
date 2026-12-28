@@ -1,0 +1,17 @@
+{
+  "name": "newrdp-server",
+  "version": "1.0.0",
+  "description": "NewRDP Linux relay server and web viewer portal",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/integration.test.js"
+  },
+  "keywords": ["remote-desktop", "rdp", "websocket", "relay"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
