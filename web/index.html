@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NewRDP v2 â€” Ù¾Ù†Ù„ Ù…Ø¯ÛŒØ±ÛŒØª</title>
+  <title>NewRDP v2 — Management Panel</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -13,434 +13,302 @@
         <div class="brand-logo">NR</div>
         <div>
           <h1>NewRDP v2</h1>
-          <p class="subtitle">Ø¯Ø³ØªØ±Ø³ÛŒ Ú©Ù†ØªØ±Ù„â€ŒØ´Ø¯Ù‡ Ù¾Ø´ØªÛŒØ¨Ø§Ù†ÛŒ P2P</p>
+          <p class="subtitle">Controlled P2P Remote Support</p>
         </div>
       </div>
       <div class="server-pill hidden" id="serverStatusPill">
         <span class="dot"></span>
-        <span id="serverStatusText">Ø¢Ù†Ù„Ø§ÛŒÙ†</span>
+        <span id="serverStatusText">Online</span>
       </div>
     </header>
 
     <main class="portal-main">
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• LOGIN â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ══════════════ LOGIN ══════════════ -->
       <section id="loginBox" class="card">
-        <h2>ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ù¾Ù†Ù„</h2>
-        <p class="hint">Ø¨Ø±Ø§ÛŒ Ø¯Ø³ØªØ±Ø³ÛŒ Ø¨Ù‡ Ù¾Ù†Ù„ØŒ Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ Ùˆ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ø®ÙˆØ¯ Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯.</p>
+        <h2>Sign In</h2>
+        <p class="hint">Enter your username and password to access the panel.</p>
         <form id="loginForm" class="connect-form" autocomplete="off">
           <div class="field">
-            <label for="usernameInput">Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ</label>
-            <input id="usernameInput" type="text" dir="ltr" placeholder="Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ" required />
+            <label for="usernameInput">Username</label>
+            <input id="usernameInput" type="text" dir="ltr" placeholder="Username" required />
           </div>
           <div class="field">
-            <label for="passwordInput">Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</label>
-            <input id="passwordInput" type="password" dir="ltr" placeholder="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±" required />
+            <label for="passwordInput">Password</label>
+            <input id="passwordInput" type="password" dir="ltr" placeholder="Password" required />
           </div>
           <div id="loginError" class="alert hidden"></div>
-          <button type="submit" class="btn btn-primary btn-lg">ÙˆØ±ÙˆØ¯</button>
+          <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
         </form>
       </section>
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• ADMIN DASHBOARD â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ══════════════ ADMIN DASHBOARD ══════════════ -->
       <section id="adminDashboard" class="hidden">
         <div class="card" style="margin-bottom:16px;">
           <div class="panel-row space-between">
             <div>
-              <h2>Ù¾Ù†Ù„ Ø§Ø¯Ù…ÛŒÙ† â€” <span id="adminUsername"></span></h2>
-              <p class="hint" style="margin:0;">Ù…Ø¯ÛŒØ±ÛŒØª Ú©Ø§Ù…Ù„ Ø³ÛŒØ³ØªÙ…</p>
+              <h2>Admin Panel — <span id="adminUsername"></span></h2>
+              <p class="hint" style="margin:0;">Full system management</p>
             </div>
-            <button type="button" id="adminLogoutBtn" class="btn btn-secondary btn-sm">Ø®Ø±ÙˆØ¬</button>
+            <button type="button" id="adminLogoutBtn" class="btn btn-secondary btn-sm">Logout</button>
           </div>
         </div>
 
-        <!-- Tabs -->
         <div class="tabs">
-          <button class="tab-btn active" data-tab="adminManagers">Ù…Ø¯ÛŒØ±Ù‡Ø§</button>
-          <button class="tab-btn" data-tab="adminUsers">Ú©Ø§Ø±Ø¨Ø±Ù‡Ø§</button>
-          <button class="tab-btn" data-tab="adminOnline">Ø¢Ù†Ù„Ø§ÛŒÙ†â€ŒÙ‡Ø§</button>
-          <button class="tab-btn" data-tab="adminSettings">ØªÙ†Ø¸ÛŒÙ…Ø§Øª</button>
+          <button class="tab-btn active" data-tab="adminManagers">Managers</button>
+          <button class="tab-btn" data-tab="adminUsers">Users</button>
+          <button class="tab-btn" data-tab="adminOnline">Online</button>
+          <button class="tab-btn" data-tab="adminUpdate">Update</button>
+          <button class="tab-btn" data-tab="adminSettings">Settings</button>
         </div>
 
         <!-- Tab: Managers -->
         <div id="adminManagers" class="card tab-panel active">
           <div class="panel-row space-between" style="margin-bottom:14px;">
-            <h3 style="margin:0;">Ù„ÛŒØ³Øª Ù…Ø¯ÛŒØ±Ù‡Ø§</h3>
-            <button class="btn btn-primary btn-sm" id="showAddManagerBtn">+ Ù…Ø¯ÛŒØ± Ø¬Ø¯ÛŒØ¯</button>
+            <h3 style="margin:0;">Manager List</h3>
+            <button class="btn btn-primary btn-sm" id="showAddManagerBtn">+ New Manager</button>
           </div>
           <div id="addManagerForm" class="hidden" style="margin-bottom:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-            <h4 style="margin:0 0 12px;">Ø§ÛŒØ¬Ø§Ø¯ Ù…Ø¯ÛŒØ± Ø¬Ø¯ÛŒØ¯</h4>
+            <h4 style="margin:0 0 12px;">Create New Manager</h4>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="field"><label>Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ</label><input id="newMgrUsername" type="text" dir="ltr" placeholder="manager1" /></div>
-              <div class="field"><label>Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</label><input id="newMgrPassword" type="password" dir="ltr" placeholder="Ø­Ø¯Ø§Ù‚Ù„ Û¶ Ú©Ø§Ø±Ø§Ú©ØªØ±" /></div>
-              <div class="field"><label>Ø­Ø¯Ø§Ú©Ø«Ø± Ú©Ø§Ø±Ø¨Ø±</label><input id="newMgrMaxUsers" type="number" value="10" min="1" /></div>
-              <div class="field"><label>Ù‡Ù…Ø²Ù…Ø§Ù† Ù…Ø¬Ø§Ø²</label><input id="newMgrMaxConcurrent" type="number" value="3" min="1" /></div>
+              <div class="field"><label>Username</label><input id="newMgrUsername" type="text" dir="ltr" placeholder="manager1" /></div>
+              <div class="field"><label>Password</label><input id="newMgrPassword" type="password" dir="ltr" placeholder="Min 6 characters" /></div>
+              <div class="field"><label>Max Users</label><input id="newMgrMaxUsers" type="number" value="10" min="1" /></div>
+              <div class="field"><label>Max Concurrent</label><input id="newMgrMaxConcurrent" type="number" value="3" min="1" /></div>
             </div>
             <div id="addManagerError" class="alert hidden" style="margin-top:10px;"></div>
             <div class="panel-row" style="margin-top:12px; gap:8px;">
-              <button class="btn btn-primary btn-sm" id="doAddManagerBtn">Ø§ÛŒØ¬Ø§Ø¯</button>
-              <button class="btn btn-secondary btn-sm" id="cancelAddManagerBtn">Ù„ØºÙˆ</button>
+              <button class="btn btn-primary btn-sm" id="doAddManagerBtn">Create</button>
+              <button class="btn btn-secondary btn-sm" id="cancelAddManagerBtn">Cancel</button>
             </div>
           </div>
-          <div id="managersList" class="code-guide">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª...</div>
+          <div id="managersList" class="code-guide">Loading...</div>
         </div>
 
         <!-- Tab: Users -->
         <div id="adminUsers" class="card tab-panel">
           <div class="panel-row space-between" style="margin-bottom:14px;">
-            <h3 style="margin:0;">Ù‡Ù…Ù‡ Ú©Ø§Ø±Ø¨Ø±Ù‡Ø§</h3>
-            <button class="btn btn-primary btn-sm" id="showAdminAddUserBtn">+ Ú©Ø§Ø±Ø¨Ø± Ø¬Ø¯ÛŒØ¯</button>
+            <h3 style="margin:0;">All Users</h3>
+            <button class="btn btn-primary btn-sm" id="showAdminAddUserBtn">+ New User</button>
           </div>
           <div id="adminAddUserForm" class="hidden" style="margin-bottom:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-            <h4 style="margin:0 0 12px;">Ø§ÛŒØ¬Ø§Ø¯ Ú©Ø§Ø±Ø¨Ø±</h4>
+            <h4 style="margin:0 0 12px;">Create User</h4>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="field"><label>Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ</label><input id="adminNewUserUsername" type="text" dir="ltr" placeholder="user1" /></div>
-              <div class="field"><label>Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</label><input id="adminNewUserPassword" type="password" dir="ltr" placeholder="Ø­Ø¯Ø§Ù‚Ù„ Û¶ Ú©Ø§Ø±Ø§Ú©ØªØ±" /></div>
-              <div class="field" style="grid-column:span 2;"><label>Ù…Ø¯ÛŒØ± Ù…Ø±Ø¨ÙˆØ·Ù‡</label><select id="adminNewUserManager"></select></div>
+              <div class="field"><label>Username</label><input id="adminNewUserUsername" type="text" dir="ltr" placeholder="user1" /></div>
+              <div class="field"><label>Password</label><input id="adminNewUserPassword" type="password" dir="ltr" placeholder="Min 6 characters" /></div>
+              <div class="field" style="grid-column:span 2;"><label>Assign to Manager</label><select id="adminNewUserManager"></select></div>
             </div>
             <div id="adminAddUserError" class="alert hidden" style="margin-top:10px;"></div>
             <div class="panel-row" style="margin-top:12px; gap:8px;">
-              <button class="btn btn-primary btn-sm" id="doAdminAddUserBtn">Ø§ÛŒØ¬Ø§Ø¯</button>
-              <button class="btn btn-secondary btn-sm" id="cancelAdminAddUserBtn">Ù„ØºÙˆ</button>
+              <button class="btn btn-primary btn-sm" id="doAdminAddUserBtn">Create</button>
+              <button class="btn btn-secondary btn-sm" id="cancelAdminAddUserBtn">Cancel</button>
             </div>
           </div>
-          <div id="adminUsersList" class="code-guide">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª...</div>
+          <div id="adminUsersList" class="code-guide">Loading...</div>
         </div>
 
         <!-- Tab: Online -->
         <div id="adminOnline" class="card tab-panel">
           <div class="panel-row space-between" style="margin-bottom:14px;">
-            <h3 style="margin:0;">Ú©Ø§Ø±Ø¨Ø±Ø§Ù† Ø¢Ù†Ù„Ø§ÛŒÙ† Ø¨Ù‡ ØªÙÚ©ÛŒÚ© Ù…Ø¯ÛŒØ±</h3>
-            <button class="btn btn-secondary btn-sm" id="refreshAdminOnlineBtn">Ø¨Ø±ÙˆØ²Ø±Ø³Ø§Ù†ÛŒ</button>
+            <h3 style="margin:0;">Online Users by Manager</h3>
+            <button class="btn btn-secondary btn-sm" id="refreshAdminOnlineBtn">Refresh</button>
           </div>
-          <div id="adminOnlineList" class="code-guide">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª...</div>
-        </div>
-
-
-        <!-- Tab: Update -->
-        <div id="adminUpdate" class="card tab-panel">
-          <h3 style="margin:0 0 6px;">بروزرسانی سرور</h3>
-          <p class="hint" style="margin:0 0 16px;">آخرین نسخه را از GitHub بررسی کرده و با یک کلیک نصب کنید.</p>
-
-          <!-- Version info bar -->
-          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <span style="font-size:13px; color:var(--muted);">نسخه فعلی:</span>
-                <strong dir="ltr" id="updateCurrentVer" style="margin-right:8px; color:#93c5fd;">---</strong>
-              </div>
-              <button class="btn btn-secondary btn-sm" id="checkUpdateBtn">بررسی بروزرسانی</button>
-            </div>
-          </div>
-
-          <!-- Update result box (hidden until check) -->
-          <div id="updateResultBox" class="hidden">
-            <!-- Up to date -->
-            <div id="updateUpToDate" class="hidden" style="padding:14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:10px; color:#4ade80; font-size:14px;">
-              ✓ شما روی آخرین نسخه هستید.
-            </div>
-
-            <!-- New version available -->
-            <div id="updateAvailable" class="hidden" style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">نسخه جدید موجود است:</div>
-                  <strong dir="ltr" id="updateLatestVer" style="font-size:18px; color:#4ade80;">---</strong>
-                  <span id="updatePublishedAt" style="font-size:12px; color:var(--muted); margin-right:10px;"></span>
-                </div>
-                <a id="updateGhLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">مشاهده در GitHub ↗</a>
-              </div>
-              <div id="updateChangelog" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:13px; color:var(--muted); white-space:pre-wrap; margin-bottom:14px; max-height:120px; overflow-y:auto; direction:ltr;"></div>
-              <div id="updateRunError" class="alert hidden" style="margin-bottom:10px;"></div>
-              <button class="btn btn-primary" id="doUpdateBtn" style="width:100%;">↓ نصب نسخه <span id="doUpdateVerLabel"></span></button>
-            </div>
-
-            <!-- Running update -->
-            <div id="updateRunning" class="hidden" style="padding:16px; background:rgba(79,124,255,0.1); border:1px solid rgba(79,124,255,0.3); border-radius:10px; text-align:center;">
-              <div class="spinner" style="margin:0 auto 10px;"></div>
-              <div style="font-size:14px; color:#93c5fd;">در حال بروزرسانی... سرور چند لحظه دیگر ری‌استارت می‌شود.</div>
-              <div style="font-size:12px; color:var(--muted); margin-top:6px;">این صفحه به‌صورت خودکار پس از ری‌استارت بارگذاری مجدد می‌شود.</div>
-            </div>
-          </div>
+          <div id="adminOnlineList" class="code-guide">Loading...</div>
         </div>
 
         <!-- Tab: Update -->
         <div id="adminUpdate" class="card tab-panel">
-          <h3 style="margin:0 0 6px;">بروزرسانی سرور</h3>
-          <p class="hint" style="margin:0 0 16px;">آخرین نسخه را از GitHub بررسی کرده و با یک کلیک نصب کنید.</p>
+          <h3 style="margin:0 0 6px;">Server Update</h3>
+          <p class="hint" style="margin:0 0 16px;">Check for the latest release on GitHub and install it with one click.</p>
           <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div>
-                <span style="font-size:13px; color:var(--muted);">نسخه فعلی:</span>
-                <strong dir="ltr" id="updateCurrentVer" style="margin-right:8px; color:#93c5fd;">---</strong>
+                <span style="font-size:13px; color:var(--muted);">Current version:</span>
+                <strong dir="ltr" id="updateCurrentVer" style="margin-left:8px; color:#93c5fd;">---</strong>
               </div>
-              <button class="btn btn-secondary btn-sm" id="checkUpdateBtn">بررسی بروزرسانی</button>
+              <button class="btn btn-secondary btn-sm" id="checkUpdateBtn">Check for Updates</button>
             </div>
           </div>
           <div id="updateResultBox" class="hidden">
             <div id="updateUpToDate" class="hidden" style="padding:14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:10px; color:#4ade80; font-size:14px; margin-bottom:12px;">
-              ✓ شما روی آخرین نسخه هستید.
+              You are on the latest version.
             </div>
             <div id="updateAvailable" class="hidden" style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                 <div>
-                  <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">نسخه جدید موجود است:</div>
+                  <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">New version available:</div>
                   <strong dir="ltr" id="updateLatestVer" style="font-size:18px; color:#4ade80;">---</strong>
-                  <span id="updatePublishedAt" style="font-size:12px; color:var(--muted); margin-right:10px;"></span>
+                  <span id="updatePublishedAt" style="font-size:12px; color:var(--muted); margin-left:10px;"></span>
                 </div>
-                <a id="updateGhLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">مشاهده در GitHub ↗</a>
+                <a id="updateGhLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">View on GitHub ↗</a>
               </div>
               <div id="updateChangelog" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:13px; color:var(--muted); white-space:pre-wrap; margin-bottom:14px; max-height:120px; overflow-y:auto; direction:ltr;"></div>
               <div id="updateRunError" class="alert hidden" style="margin-bottom:10px;"></div>
-              <button class="btn btn-primary" id="doUpdateBtn" style="width:100%; padding:14px; font-size:15px;">↓ نصب نسخه <span id="doUpdateVerLabel"></span></button>
+              <button class="btn btn-primary" id="doUpdateBtn" style="width:100%; padding:14px; font-size:15px;">Install <span id="doUpdateVerLabel"></span></button>
             </div>
             <div id="updateRunning" class="hidden" style="padding:20px; background:rgba(79,124,255,0.1); border:1px solid rgba(79,124,255,0.3); border-radius:10px; text-align:center;">
               <div class="spinner" style="margin:0 auto 12px;"></div>
-              <div style="font-size:14px; color:#93c5fd;">در حال بروزرسانی... سرور چند لحظه دیگر ری‌استارت می‌شود.</div>
-              <div style="font-size:12px; color:var(--muted); margin-top:6px;">این صفحه به‌صورت خودکار پس از ری‌استارت بارگذاری مجدد می‌شود.</div>
+              <div style="font-size:14px; color:#93c5fd;">Updating... The server will restart shortly.</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:6px;">This page will reload automatically after the restart.</div>
             </div>
           </div>
         </div>
+
         <!-- Tab: Settings -->
         <div id="adminSettings" class="card tab-panel">
-          <h3 style="margin:0 0 16px;">ØªÙ†Ø¸ÛŒÙ…Ø§Øª Ø§Ø¯Ù…ÛŒÙ†</h3>
+          <h3 style="margin:0 0 16px;">Admin Settings</h3>
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <h4 style="margin:0 0 10px;">ØªØºÛŒÛŒØ± Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</h4>
+              <h4 style="margin:0 0 10px;">Change Password</h4>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                <div class="field"><label>Ø±Ù…Ø² Ø¬Ø¯ÛŒØ¯</label><input id="adminNewPass" type="password" dir="ltr" placeholder="Ø±Ù…Ø² Ø¬Ø¯ÛŒØ¯" /></div>
-                <div class="field"><label>ØªÚ©Ø±Ø§Ø± Ø±Ù…Ø²</label><input id="adminNewPass2" type="password" dir="ltr" placeholder="ØªÚ©Ø±Ø§Ø± Ø±Ù…Ø²" /></div>
+                <div class="field"><label>New Password</label><input id="adminNewPass" type="password" dir="ltr" placeholder="New password" /></div>
+                <div class="field"><label>Confirm Password</label><input id="adminNewPass2" type="password" dir="ltr" placeholder="Repeat password" /></div>
               </div>
               <div id="adminPassError" class="alert hidden" style="margin-top:10px;"></div>
-              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="adminChangePassBtn">ØªØºÛŒÛŒØ± Ø±Ù…Ø²</button>
+              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="adminChangePassBtn">Change Password</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• MANAGER DASHBOARD â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ══════════════ MANAGER DASHBOARD ══════════════ -->
       <section id="managerDashboard" class="hidden">
         <div class="card" style="margin-bottom:16px;">
           <div class="panel-row space-between">
             <div>
-              <h2>Ù¾Ù†Ù„ Ù…Ø¯ÛŒØ± â€” <span id="managerUsername"></span></h2>
+              <h2>Manager Panel — <span id="managerUsername"></span></h2>
               <p class="hint" style="margin:0;"><span id="managerStats"></span></p>
             </div>
-            <button type="button" id="managerLogoutBtn" class="btn btn-secondary btn-sm">Ø®Ø±ÙˆØ¬</button>
+            <button type="button" id="managerLogoutBtn" class="btn btn-secondary btn-sm">Logout</button>
           </div>
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" data-tab="mgrUsers">Ú©Ø§Ø±Ø¨Ø±Ù‡Ø§ÛŒ Ù…Ù†</button>
-          <button class="tab-btn" data-tab="mgrOnline">Ø¢Ù†Ù„Ø§ÛŒÙ†â€ŒÙ‡Ø§</button>
-          <button class="tab-btn" data-tab="mgrDownload">Ø¯Ø§Ù†Ù„ÙˆØ¯ Ø§ÛŒØ¬Ù†Øª</button>
-          <button class="tab-btn" data-tab="mgrSettings">ØªÙ†Ø¸ÛŒÙ…Ø§Øª</button>
+          <button class="tab-btn active" data-tab="mgrUsers">My Users</button>
+          <button class="tab-btn" data-tab="mgrOnline">Online</button>
+          <button class="tab-btn" data-tab="mgrDownload">Download Agent</button>
+          <button class="tab-btn" data-tab="mgrSettings">Settings</button>
         </div>
 
         <!-- Tab: Users -->
         <div id="mgrUsers" class="card tab-panel active">
           <div class="panel-row space-between" style="margin-bottom:14px;">
-            <h3 style="margin:0;">Ù„ÛŒØ³Øª Ú©Ø§Ø±Ø¨Ø±Ù‡Ø§</h3>
-            <button class="btn btn-primary btn-sm" id="showMgrAddUserBtn">+ Ú©Ø§Ø±Ø¨Ø± Ø¬Ø¯ÛŒØ¯</button>
+            <h3 style="margin:0;">User List</h3>
+            <button class="btn btn-primary btn-sm" id="showMgrAddUserBtn">+ New User</button>
           </div>
           <div id="mgrAddUserForm" class="hidden" style="margin-bottom:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-            <h4 style="margin:0 0 12px;">Ø§ÛŒØ¬Ø§Ø¯ Ú©Ø§Ø±Ø¨Ø± Ø¬Ø¯ÛŒØ¯</h4>
+            <h4 style="margin:0 0 12px;">Create New User</h4>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="field"><label>Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ</label><input id="mgrNewUserUsername" type="text" dir="ltr" placeholder="user1" /></div>
-              <div class="field"><label>Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</label><input id="mgrNewUserPassword" type="password" dir="ltr" placeholder="Ø­Ø¯Ø§Ù‚Ù„ Û¶ Ú©Ø§Ø±Ø§Ú©ØªØ±" /></div>
+              <div class="field"><label>Username</label><input id="mgrNewUserUsername" type="text" dir="ltr" placeholder="user1" /></div>
+              <div class="field"><label>Password</label><input id="mgrNewUserPassword" type="password" dir="ltr" placeholder="Min 6 characters" /></div>
             </div>
             <div id="mgrAddUserError" class="alert hidden" style="margin-top:10px;"></div>
             <div class="panel-row" style="margin-top:12px; gap:8px;">
-              <button class="btn btn-primary btn-sm" id="doMgrAddUserBtn">Ø§ÛŒØ¬Ø§Ø¯</button>
-              <button class="btn btn-secondary btn-sm" id="cancelMgrAddUserBtn">Ù„ØºÙˆ</button>
+              <button class="btn btn-primary btn-sm" id="doMgrAddUserBtn">Create</button>
+              <button class="btn btn-secondary btn-sm" id="cancelMgrAddUserBtn">Cancel</button>
             </div>
           </div>
-          <div id="mgrUsersList" class="code-guide">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª...</div>
+          <div id="mgrUsersList" class="code-guide">Loading...</div>
         </div>
 
         <!-- Tab: Online -->
         <div id="mgrOnline" class="card tab-panel">
           <div class="panel-row space-between" style="margin-bottom:14px;">
-            <h3 style="margin:0;">Ú©Ø§Ø±Ø¨Ø±Ø§Ù† Ø¢Ù†Ù„Ø§ÛŒÙ†</h3>
-            <button class="btn btn-secondary btn-sm" id="refreshMgrOnlineBtn">Ø¨Ø±ÙˆØ²Ø±Ø³Ø§Ù†ÛŒ</button>
+            <h3 style="margin:0;">Online Users</h3>
+            <button class="btn btn-secondary btn-sm" id="refreshMgrOnlineBtn">Refresh</button>
           </div>
-          <div id="mgrOnlineList" class="code-guide">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª...</div>
+          <div id="mgrOnlineList" class="code-guide">Loading...</div>
         </div>
 
         <!-- Tab: Download -->
         <div id="mgrDownload" class="card tab-panel">
-          <h3 style="margin:0 0 8px;">Ø¯Ø§Ù†Ù„ÙˆØ¯ ÙØ§ÛŒÙ„â€ŒÙ‡Ø§ÛŒ Ø§Ø¬Ø±Ø§ÛŒÛŒ</h3>
-          <p class="hint">ÙØ§ÛŒÙ„â€ŒÙ‡Ø§ÛŒ Ø²ÛŒØ± Ø¨Ø§ Ú©Ù„ÛŒØ¯ Ø±Ù…Ø²Ú¯Ø°Ø§Ø±ÛŒ Ø§Ø®ØªØµØ§ØµÛŒ Ø´Ù…Ø§ Ø³Ø§Ø®ØªÙ‡ Ø´Ø¯Ù‡â€ŒØ§Ù†Ø¯.</p>
-          <h4 style="margin:14px 0 8px; font-size:14px;">Ú©Ù†ØªØ±Ù„â€ŒÚ¯Ø± (Ø±ÙˆÛŒ Ø³ÛŒØ³ØªÙ… Ù¾Ø´ØªÛŒØ¨Ø§Ù†)</h4>
+          <h3 style="margin:0 0 8px;">Download Executables</h3>
+          <p class="hint">These files are built with your personal encryption key.</p>
+          <h4 style="margin:14px 0 8px; font-size:14px;">Controller (run on the support machine)</h4>
           <div class="download-grid">
-            <a id="mgrDlCtrlBat" href="#" class="download-card"><strong>Ú©Ù†ØªØ±Ù„â€ŒÚ¯Ø± ÙˆÛŒÙ†Ø¯ÙˆØ²</strong><span>start-controller.bat</span></a>
-            <a id="mgrDlCtrlSh" href="#" class="download-card"><strong>Ú©Ù†ØªØ±Ù„â€ŒÚ¯Ø± Ù„ÛŒÙ†ÙˆÚ©Ø³/Ù…Ú©</strong><span>start-controller.sh</span></a>
+            <a id="mgrDlCtrlBat" href="#" class="download-card"><strong>Controller Windows</strong><span>start-controller.bat</span></a>
+            <a id="mgrDlCtrlSh" href="#" class="download-card"><strong>Controller Linux / Mac</strong><span>start-controller.sh</span></a>
           </div>
-          <h4 style="margin:14px 0 8px; font-size:14px;">Ø§ÛŒØ¬Ù†Øª (Ø§Ø±Ø³Ø§Ù„ Ø¨Ø±Ø§ÛŒ Ú©Ø§Ø±Ø¨Ø±)</h4>
+          <h4 style="margin:14px 0 8px; font-size:14px;">Agent (send to the user)</h4>
           <div class="download-grid">
-            <a id="mgrDlAgentBat" href="#" class="download-card"><strong>Ø§ÛŒØ¬Ù†Øª ÙˆÛŒÙ†Ø¯ÙˆØ²</strong><span>start-agent.bat</span></a>
-            <a id="mgrDlAgentSh" href="#" class="download-card"><strong>Ø§ÛŒØ¬Ù†Øª Ù„ÛŒÙ†ÙˆÚ©Ø³/Ù…Ú©</strong><span>start-agent.sh</span></a>
+            <a id="mgrDlAgentBat" href="#" class="download-card"><strong>Agent Windows</strong><span>start-agent.bat</span></a>
+            <a id="mgrDlAgentSh" href="#" class="download-card"><strong>Agent Linux / Mac</strong><span>start-agent.sh</span></a>
           </div>
           <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:16px;">
-            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Ú©Ù„ÛŒØ¯ Ø±Ù…Ø²Ú¯Ø°Ø§Ø±ÛŒ ÙØ¹Ù„ÛŒ (Agent Key):</div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Current Agent Key:</div>
             <code id="mgrAgentKeyDisplay" dir="ltr" style="color:#93c5fd; font-size:13px; word-break:break-all;">---</code>
           </div>
         </div>
 
-
-        <!-- Tab: Update -->
-        <div id="adminUpdate" class="card tab-panel">
-          <h3 style="margin:0 0 6px;">بروزرسانی سرور</h3>
-          <p class="hint" style="margin:0 0 16px;">آخرین نسخه را از GitHub بررسی کرده و با یک کلیک نصب کنید.</p>
-
-          <!-- Version info bar -->
-          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <span style="font-size:13px; color:var(--muted);">نسخه فعلی:</span>
-                <strong dir="ltr" id="updateCurrentVer" style="margin-right:8px; color:#93c5fd;">---</strong>
-              </div>
-              <button class="btn btn-secondary btn-sm" id="checkUpdateBtn">بررسی بروزرسانی</button>
-            </div>
-          </div>
-
-          <!-- Update result box (hidden until check) -->
-          <div id="updateResultBox" class="hidden">
-            <!-- Up to date -->
-            <div id="updateUpToDate" class="hidden" style="padding:14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:10px; color:#4ade80; font-size:14px;">
-              ✓ شما روی آخرین نسخه هستید.
-            </div>
-
-            <!-- New version available -->
-            <div id="updateAvailable" class="hidden" style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">نسخه جدید موجود است:</div>
-                  <strong dir="ltr" id="updateLatestVer" style="font-size:18px; color:#4ade80;">---</strong>
-                  <span id="updatePublishedAt" style="font-size:12px; color:var(--muted); margin-right:10px;"></span>
-                </div>
-                <a id="updateGhLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">مشاهده در GitHub ↗</a>
-              </div>
-              <div id="updateChangelog" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:13px; color:var(--muted); white-space:pre-wrap; margin-bottom:14px; max-height:120px; overflow-y:auto; direction:ltr;"></div>
-              <div id="updateRunError" class="alert hidden" style="margin-bottom:10px;"></div>
-              <button class="btn btn-primary" id="doUpdateBtn" style="width:100%;">↓ نصب نسخه <span id="doUpdateVerLabel"></span></button>
-            </div>
-
-            <!-- Running update -->
-            <div id="updateRunning" class="hidden" style="padding:16px; background:rgba(79,124,255,0.1); border:1px solid rgba(79,124,255,0.3); border-radius:10px; text-align:center;">
-              <div class="spinner" style="margin:0 auto 10px;"></div>
-              <div style="font-size:14px; color:#93c5fd;">در حال بروزرسانی... سرور چند لحظه دیگر ری‌استارت می‌شود.</div>
-              <div style="font-size:12px; color:var(--muted); margin-top:6px;">این صفحه به‌صورت خودکار پس از ری‌استارت بارگذاری مجدد می‌شود.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab: Update -->
-        <div id="adminUpdate" class="card tab-panel">
-          <h3 style="margin:0 0 6px;">بروزرسانی سرور</h3>
-          <p class="hint" style="margin:0 0 16px;">آخرین نسخه را از GitHub بررسی کرده و با یک کلیک نصب کنید.</p>
-          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <span style="font-size:13px; color:var(--muted);">نسخه فعلی:</span>
-                <strong dir="ltr" id="updateCurrentVer" style="margin-right:8px; color:#93c5fd;">---</strong>
-              </div>
-              <button class="btn btn-secondary btn-sm" id="checkUpdateBtn">بررسی بروزرسانی</button>
-            </div>
-          </div>
-          <div id="updateResultBox" class="hidden">
-            <div id="updateUpToDate" class="hidden" style="padding:14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:10px; color:#4ade80; font-size:14px; margin-bottom:12px;">
-              ✓ شما روی آخرین نسخه هستید.
-            </div>
-            <div id="updateAvailable" class="hidden" style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">نسخه جدید موجود است:</div>
-                  <strong dir="ltr" id="updateLatestVer" style="font-size:18px; color:#4ade80;">---</strong>
-                  <span id="updatePublishedAt" style="font-size:12px; color:var(--muted); margin-right:10px;"></span>
-                </div>
-                <a id="updateGhLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">مشاهده در GitHub ↗</a>
-              </div>
-              <div id="updateChangelog" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:13px; color:var(--muted); white-space:pre-wrap; margin-bottom:14px; max-height:120px; overflow-y:auto; direction:ltr;"></div>
-              <div id="updateRunError" class="alert hidden" style="margin-bottom:10px;"></div>
-              <button class="btn btn-primary" id="doUpdateBtn" style="width:100%; padding:14px; font-size:15px;">↓ نصب نسخه <span id="doUpdateVerLabel"></span></button>
-            </div>
-            <div id="updateRunning" class="hidden" style="padding:20px; background:rgba(79,124,255,0.1); border:1px solid rgba(79,124,255,0.3); border-radius:10px; text-align:center;">
-              <div class="spinner" style="margin:0 auto 12px;"></div>
-              <div style="font-size:14px; color:#93c5fd;">در حال بروزرسانی... سرور چند لحظه دیگر ری‌استارت می‌شود.</div>
-              <div style="font-size:12px; color:var(--muted); margin-top:6px;">این صفحه به‌صورت خودکار پس از ری‌استارت بارگذاری مجدد می‌شود.</div>
-            </div>
-          </div>
-        </div>
         <!-- Tab: Settings -->
         <div id="mgrSettings" class="card tab-panel">
-          <h3 style="margin:0 0 16px;">ØªÙ†Ø¸ÛŒÙ…Ø§Øª Ù…Ø¯ÛŒØ±</h3>
+          <h3 style="margin:0 0 16px;">Manager Settings</h3>
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <h4 style="margin:0 0 10px;">ØªØºÛŒÛŒØ± Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</h4>
+              <h4 style="margin:0 0 10px;">Change Password</h4>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                <div class="field"><label>Ø±Ù…Ø² Ø¬Ø¯ÛŒØ¯</label><input id="mgrNewPass" type="password" dir="ltr" /></div>
-                <div class="field"><label>ØªÚ©Ø±Ø§Ø± Ø±Ù…Ø²</label><input id="mgrNewPass2" type="password" dir="ltr" /></div>
+                <div class="field"><label>New Password</label><input id="mgrNewPass" type="password" dir="ltr" /></div>
+                <div class="field"><label>Confirm</label><input id="mgrNewPass2" type="password" dir="ltr" /></div>
               </div>
               <div id="mgrPassError" class="alert hidden" style="margin-top:10px;"></div>
-              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="mgrChangePassBtn">ØªØºÛŒÛŒØ± Ø±Ù…Ø²</button>
+              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="mgrChangePassBtn">Change Password</button>
             </div>
             <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <h4 style="margin:0 0 6px;">ØªØ¹ÙˆÛŒØ¶ Ú©Ù„ÛŒØ¯ Ø±Ù…Ø²Ú¯Ø°Ø§Ø±ÛŒ</h4>
-              <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Ø¨Ø§ ØªØ¹ÙˆÛŒØ¶ Ú©Ù„ÛŒØ¯ØŒ ÙØ§ÛŒÙ„â€ŒÙ‡Ø§ÛŒ Ø§ÛŒØ¬Ù†Øª Ù‚Ø¯ÛŒÙ…ÛŒ Ø¯ÛŒÚ¯Ø± Ú©Ø§Ø± Ù†Ù…ÛŒâ€ŒÚ©Ù†Ù†Ø¯ Ùˆ Ø¨Ø§ÛŒØ¯ Ù…Ø¬Ø¯Ø¯Ø§Ù‹ Ø¯Ø§Ù†Ù„ÙˆØ¯ Ø´ÙˆÙ†Ø¯.</p>
+              <h4 style="margin:0 0 6px;">Rotate Encryption Key</h4>
+              <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Old agent files will stop working and must be re-downloaded.</p>
               <div id="mgrRotateKeyError" class="alert hidden" style="margin-bottom:10px;"></div>
-              <button class="btn btn-danger btn-sm" id="mgrRotateKeyBtn">ØªØ¹ÙˆÛŒØ¶ Ú©Ù„ÛŒØ¯</button>
+              <button class="btn btn-danger btn-sm" id="mgrRotateKeyBtn">Rotate Key</button>
             </div>
             <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-              <h4 style="margin:0 0 10px;">ØªØºÛŒÛŒØ± Ø±Ù…Ø² Ú©Ø§Ø±Ø¨Ø±</h4>
+              <h4 style="margin:0 0 10px;">Change User Password</h4>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-                <div class="field"><label>Ù†Ø§Ù… Ú©Ø§Ø±Ø¨Ø±ÛŒ</label><input id="mgrChgUserTarget" type="text" dir="ltr" /></div>
-                <div class="field"><label>Ø±Ù…Ø² Ø¬Ø¯ÛŒØ¯</label><input id="mgrChgUserPass" type="password" dir="ltr" /></div>
-                <div class="field"><label>ØªÚ©Ø±Ø§Ø±</label><input id="mgrChgUserPass2" type="password" dir="ltr" /></div>
+                <div class="field"><label>Username</label><input id="mgrChgUserTarget" type="text" dir="ltr" /></div>
+                <div class="field"><label>New Password</label><input id="mgrChgUserPass" type="password" dir="ltr" /></div>
+                <div class="field"><label>Confirm</label><input id="mgrChgUserPass2" type="password" dir="ltr" /></div>
               </div>
               <div id="mgrChgUserPassError" class="alert hidden" style="margin-top:10px;"></div>
-              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="mgrChgUserPassBtn">ØªØºÛŒÛŒØ± Ø±Ù…Ø² Ú©Ø§Ø±Ø¨Ø±</button>
+              <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="mgrChgUserPassBtn">Change User Password</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• USER DASHBOARD â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ══════════════ USER DASHBOARD ══════════════ -->
       <section id="userDashboard" class="hidden">
         <div class="card" style="margin-bottom:16px;">
           <div class="panel-row space-between">
             <div>
-              <h2>Ù¾Ù†Ù„ Ú©Ø§Ø±Ø¨Ø± â€” <span id="userUsername"></span></h2>
-              <p class="hint" style="margin:0;">Ø´Ù†Ø§Ø³Ù‡ Ø«Ø§Ø¨Øª Ø§ÛŒØ¬Ù†Øª Ø´Ù…Ø§: <strong dir="ltr" id="userFixedId" style="color:#93c5fd;">---</strong></p>
+              <h2>User Panel — <span id="userUsername"></span></h2>
+              <p class="hint" style="margin:0;">Your fixed Agent ID: <strong dir="ltr" id="userFixedId" style="color:#93c5fd;">---</strong></p>
             </div>
-            <button type="button" id="userLogoutBtn" class="btn btn-secondary btn-sm">Ø®Ø±ÙˆØ¬</button>
+            <button type="button" id="userLogoutBtn" class="btn btn-secondary btn-sm">Logout</button>
           </div>
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" data-tab="userDownload">Ø¯Ø§Ù†Ù„ÙˆØ¯ Ø§ÛŒØ¬Ù†Øª</button>
-          <button class="tab-btn" data-tab="userSettings">ØªÙ†Ø¸ÛŒÙ…Ø§Øª</button>
+          <button class="tab-btn active" data-tab="userDownload">Download Agent</button>
+          <button class="tab-btn" data-tab="userSettings">Settings</button>
         </div>
 
         <div id="userDownload" class="card tab-panel active">
-          <h3 style="margin:0 0 8px;">Ø¯Ø§Ù†Ù„ÙˆØ¯ ÙØ§ÛŒÙ„â€ŒÙ‡Ø§ÛŒ Ø§Ø¬Ø±Ø§ÛŒÛŒ</h3>
-          <p class="hint">ÙØ§ÛŒÙ„ Ø§ÛŒØ¬Ù†Øª Ø±Ø§ Ø±ÙˆÛŒ Ø³ÛŒØ³ØªÙ…ÛŒ Ú©Ù‡ Ù…ÛŒâ€ŒØ®ÙˆØ§Ù‡ÛŒØ¯ Ú©Ù†ØªØ±Ù„ Ø´ÙˆØ¯ Ø§Ø¬Ø±Ø§ Ú©Ù†ÛŒØ¯. Ø´Ù†Ø§Ø³Ù‡ Ø«Ø§Ø¨Øª <strong dir="ltr" id="userFixedId2" style="color:#93c5fd;">---</strong> Ø¨Ø±Ø§ÛŒ Ø´Ù…Ø§ Ù…Ø­ÙÙˆØ¸ Ø§Ø³Øª.</p>
+          <h3 style="margin:0 0 8px;">Download Executables</h3>
+          <p class="hint">Run the agent on the machine you want to be controlled. Your fixed ID <strong dir="ltr" id="userFixedId2" style="color:#93c5fd;">---</strong> is reserved for you.</p>
           <div class="download-grid">
-            <a id="userDlAgentBat" href="#" class="download-card"><strong>Ø§ÛŒØ¬Ù†Øª ÙˆÛŒÙ†Ø¯ÙˆØ²</strong><span>start-agent.bat</span></a>
-            <a id="userDlAgentSh" href="#" class="download-card"><strong>Ø§ÛŒØ¬Ù†Øª Ù„ÛŒÙ†ÙˆÚ©Ø³/Ù…Ú©</strong><span>start-agent.sh</span></a>
+            <a id="userDlAgentBat" href="#" class="download-card"><strong>Agent Windows</strong><span>start-agent.bat</span></a>
+            <a id="userDlAgentSh" href="#" class="download-card"><strong>Agent Linux / Mac</strong><span>start-agent.sh</span></a>
           </div>
         </div>
 
         <div id="userSettings" class="card tab-panel">
-          <h3 style="margin:0 0 16px;">ØªÙ†Ø¸ÛŒÙ…Ø§Øª</h3>
+          <h3 style="margin:0 0 16px;">Settings</h3>
           <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px;">
-            <h4 style="margin:0 0 10px;">ØªØºÛŒÛŒØ± Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</h4>
+            <h4 style="margin:0 0 10px;">Change Password</h4>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="field"><label>Ø±Ù…Ø² Ø¬Ø¯ÛŒØ¯</label><input id="userNewPass" type="password" dir="ltr" /></div>
-              <div class="field"><label>ØªÚ©Ø±Ø§Ø± Ø±Ù…Ø²</label><input id="userNewPass2" type="password" dir="ltr" /></div>
+              <div class="field"><label>New Password</label><input id="userNewPass" type="password" dir="ltr" /></div>
+              <div class="field"><label>Confirm</label><input id="userNewPass2" type="password" dir="ltr" /></div>
             </div>
             <div id="userPassError" class="alert hidden" style="margin-top:10px;"></div>
-            <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="userChangePassBtn">ØªØºÛŒÛŒØ± Ø±Ù…Ø²</button>
+            <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="userChangePassBtn">Change Password</button>
           </div>
         </div>
       </section>

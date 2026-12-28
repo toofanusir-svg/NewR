@@ -91,13 +91,13 @@ class AuthManager {
   _createUserRecord(username, password, role, ownerManager) {
     const clean = String(username || '').trim();
     if (!/^[a-zA-Z0-9._-]{3,32}$/.test(clean)) {
-      throw new Error('نام کاربری باید ۳ تا ۳۲ حرف باشد (حروف، اعداد، . _ -)');
+      throw new Error('Username must be 3-32 chars (letters, digits, . _ -)');
     }
     if (!password || String(password).length < 6) {
-      throw new Error('رمز عبور باید حداقل ۶ کاراکتر باشد');
+      throw new Error('Password must be at least 6 characters');
     }
     if (this.users.has(clean)) {
-      throw new Error(`کاربر "${clean}" از قبل وجود دارد`);
+      throw new Error(`User "${clean}" already exists`);
     }
     const record = {
       username: clean,
@@ -119,7 +119,7 @@ class AuthManager {
 
   createManager(adminUser, username, password, maxUsers = 10, maxConcurrent = 3) {
     const admin = this.users.get(adminUser);
-    if (!admin || admin.role !== 'admin') throw new Error('دسترسی ندارید');
+    if (!admin || admin.role !== 'admin') throw new Error('Access denied');
     const record = this._createUserRecord(username, password, 'manager', null);
     const user = this.users.get(username);
     user.maxUsers = parseInt(maxUsers, 10) || 10;
@@ -130,7 +130,7 @@ class AuthManager {
 
   createUserForManager(callerUsername, targetManagerUsername, username, password) {
     const caller = this.users.get(callerUsername);
-    if (!caller) throw new Error('دسترسی ندارید');
+    if (!caller) throw new Error('Access denied');
 
     // admin can create for any manager; manager can only create for themselves
     let managerUsername;
@@ -139,16 +139,16 @@ class AuthManager {
     } else if (caller.role === 'manager') {
       managerUsername = callerUsername;
     } else {
-      throw new Error('دسترسی ندارید');
+      throw new Error('Access denied');
     }
 
     const manager = this.users.get(managerUsername);
-    if (!manager || manager.role !== 'manager') throw new Error('مدیر یافت نشد');
+    if (!manager || manager.role !== 'manager') throw new Error('Manager not found');
 
     // Check total user limit
     const existing = this.getUsersOfManager(managerUsername);
     if (existing.length >= manager.maxUsers) {
-      throw new Error(`مدیر "${managerUsername}" به حداکثر تعداد کاربر (${manager.maxUsers}) رسیده است`);
+      throw new Error(`Manager "${managerUsername}" has reached the max user limit (${manager.maxUsers}) `);
     }
 
     return this._createUserRecord(username, password, 'user', managerUsername);
@@ -156,9 +156,9 @@ class AuthManager {
 
   updateManagerLimits(adminUser, managerUsername, maxUsers, maxConcurrent) {
     const admin = this.users.get(adminUser);
-    if (!admin || admin.role !== 'admin') throw new Error('دسترسی ندارید');
+    if (!admin || admin.role !== 'admin') throw new Error('Access denied');
     const manager = this.users.get(managerUsername);
-    if (!manager || manager.role !== 'manager') throw new Error('مدیر یافت نشد');
+    if (!manager || manager.role !== 'manager') throw new Error('Manager not found');
     if (maxUsers !== undefined) manager.maxUsers = parseInt(maxUsers, 10);
     if (maxConcurrent !== undefined) manager.maxConcurrent = parseInt(maxConcurrent, 10);
     this.saveUsers();
@@ -167,13 +167,13 @@ class AuthManager {
 
   deleteUser(callerUsername, targetUsername) {
     const caller = this.users.get(callerUsername);
-    if (!caller) throw new Error('دسترسی ندارید');
+    if (!caller) throw new Error('Access denied');
     const target = this.users.get(targetUsername);
     if (!target) return false;
 
     // admin can delete anyone except themselves
     if (caller.role === 'admin') {
-      if (targetUsername === callerUsername) throw new Error('نمی‌توانید حساب خودتان را حذف کنید');
+      if (targetUsername === callerUsername) throw new Error('Cannot delete your own account');
       // If deleting a manager, cascade delete their users
       if (target.role === 'manager') {
         for (const [uname, u] of this.users) {
@@ -187,27 +187,27 @@ class AuthManager {
 
     // manager can delete only their own users
     if (caller.role === 'manager') {
-      if (target.ownerManager !== callerUsername) throw new Error('دسترسی ندارید');
+      if (target.ownerManager !== callerUsername) throw new Error('Access denied');
       this.users.delete(targetUsername);
       this.saveUsers();
       return true;
     }
 
-    throw new Error('دسترسی ندارید');
+    throw new Error('Access denied');
   }
 
   changePassword(callerUsername, targetUsername, newPassword) {
     const caller = this.users.get(callerUsername);
-    if (!caller) throw new Error('دسترسی ندارید');
+    if (!caller) throw new Error('Access denied');
     const target = this.users.get(targetUsername);
-    if (!target) throw new Error('کاربر یافت نشد');
+    if (!target) throw new Error('User not found');
 
     const isSelf = callerUsername === targetUsername;
     const isAdmin = caller.role === 'admin';
     const isManagerOfUser = caller.role === 'manager' && target.ownerManager === callerUsername;
 
-    if (!isSelf && !isAdmin && !isManagerOfUser) throw new Error('دسترسی ندارید');
-    if (!newPassword || String(newPassword).length < 6) throw new Error('رمز عبور باید حداقل ۶ کاراکتر باشد');
+    if (!isSelf && !isAdmin && !isManagerOfUser) throw new Error('Access denied');
+    if (!newPassword || String(newPassword).length < 6) throw new Error('Password must be at least 6 characters');
 
     target.passwordHash = hashPassword(String(newPassword));
     this.saveUsers();
@@ -216,15 +216,15 @@ class AuthManager {
 
   rotateAgentKey(callerUsername, targetUsername) {
     const caller = this.users.get(callerUsername);
-    if (!caller) throw new Error('دسترسی ندارید');
+    if (!caller) throw new Error('Access denied');
     const target = this.users.get(targetUsername);
-    if (!target) throw new Error('کاربر یافت نشد');
+    if (!target) throw new Error('User not found');
 
     // Only the manager themselves or admin can rotate the key
     const isSelf = callerUsername === targetUsername;
     const isAdmin = caller.role === 'admin';
-    if (!isSelf && !isAdmin) throw new Error('دسترسی ندارید');
-    if (target.role !== 'manager' && target.role !== 'admin') throw new Error('فقط مدیرها کلید دارند');
+    if (!isSelf && !isAdmin) throw new Error('Access denied');
+    if (target.role !== 'manager' && target.role !== 'admin') throw new Error('Only managers have an agent key');
 
     target.agentKey = crypto.randomBytes(24).toString('hex');
     this.saveUsers();
@@ -339,7 +339,7 @@ class AuthManager {
   authenticate(username, password, ip = 'unknown') {
     const rate = this.checkRateLimit(ip);
     if (!rate.allowed) {
-      return { ok: false, code: 'RATE_LIMITED', message: `تلاش زیاد. ${rate.retryAfterSec}s صبر کنید.` };
+      return { ok: false, code: 'RATE_LIMITED', message: `Too many attempts. ${rate.retryAfterSec}s Please wait.` };
     }
 
     const user = this.users.get(String(username || '').trim());
@@ -348,7 +348,7 @@ class AuthManager {
       entry.count += 1;
       if (entry.count >= 5) { entry.blockedUntil = Date.now() + 60000; entry.count = 0; }
       this.loginFailures.set(ip, entry);
-      return { ok: false, code: 'INVALID_CREDENTIALS', message: 'نام کاربری یا رمز عبور اشتباه است' };
+      return { ok: false, code: 'INVALID_CREDENTIALS', message: 'Invalid username or password' };
     }
 
     this.loginFailures.delete(ip);

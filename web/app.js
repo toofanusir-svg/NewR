@@ -2,7 +2,7 @@
   'use strict';
 
   const TOKEN_KEY = 'newrdp_auth_token';
-  let currentUser = null; // { username, role }
+  let currentUser = null;
   let currentToken = null;
 
   // ── Helpers ────────────────────────────────────────────────────────────────
@@ -21,10 +21,9 @@
   }
 
   function showAlert(message, isError = false) {
-    // simple in-page toast
     const div = document.createElement('div');
     div.className = 'alert';
-    div.style.cssText = `position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;min-width:280px;text-align:center;`;
+    div.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;min-width:280px;text-align:center;';
     if (!isError) {
       div.style.background = 'rgba(34,197,94,0.14)';
       div.style.border = '1px solid rgba(34,197,94,0.45)';
@@ -72,16 +71,12 @@
     el('serverStatusPill').classList.add('hidden');
   }
 
-  function showLogin() {
-    hideAll();
-    el('loginBox').classList.remove('hidden');
-  }
-
   function logout() {
     localStorage.removeItem(TOKEN_KEY);
     currentUser = null;
     currentToken = null;
-    showLogin();
+    hideAll();
+    el('loginBox').classList.remove('hidden');
   }
 
   // ── LOGIN ──────────────────────────────────────────────────────────────────
@@ -91,12 +86,12 @@
     const username = el('usernameInput').value.trim();
     const password = el('passwordInput').value;
     try {
-      const { ok, status, data } = await apiFetch('/api/login', {
+      const { ok, data } = await apiFetch('/api/login', {
         method: 'POST',
         body: JSON.stringify({ username, password }),
       });
       if (!ok || !data.ok) {
-        showError('loginError', data.message || 'نام کاربری یا رمز عبور اشتباه است.');
+        showError('loginError', data.message || 'Invalid username or password.');
         return;
       }
       currentToken = data.token;
@@ -104,7 +99,7 @@
       localStorage.setItem(TOKEN_KEY, data.token);
       await openDashboard(data.user.role);
     } catch {
-      showError('loginError', 'خطا در ارتباط با سرور.');
+      showError('loginError', 'Server connection error.');
     }
   });
 
@@ -157,7 +152,7 @@
         const { data } = await apiFetch('/api/me');
         meData = data;
       }
-      const fixedId = meData.fixedAgentId ? formatAgentId(meData.fixedAgentId) : '(اولین اتصال تعیین می‌شود)';
+      const fixedId = meData.fixedAgentId ? formatAgentId(meData.fixedAgentId) : '(assigned on first connect)';
       el('userFixedId').textContent = fixedId;
       el('userFixedId2').textContent = fixedId;
       updateUserDownloadLinks();
@@ -169,11 +164,11 @@
 
   async function loadAdminManagers() {
     const box = el('managersList');
-    box.innerHTML = 'در حال دریافت...';
+    box.innerHTML = 'Loading...';
     const { ok, data } = await apiFetch('/api/admin/managers');
-    if (!ok) { box.textContent = data.error || 'خطا'; return; }
+    if (!ok) { box.textContent = data.error || 'Error'; return; }
     const managers = data.managers || [];
-    if (!managers.length) { box.textContent = 'هیچ مدیری وجود ندارد.'; return; }
+    if (!managers.length) { box.textContent = 'No managers found.'; return; }
     box.innerHTML = '';
     managers.forEach((m) => {
       const row = document.createElement('div');
@@ -181,44 +176,42 @@
       row.innerHTML = `
         <div>
           <strong dir="ltr">${m.username}</strong>
-          <span style="font-size:12px;color:var(--muted);margin-right:8px;">کاربر: ${m.userCount}/${m.maxUsers} · همزمان: ${m.maxConcurrent}</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">Users: ${m.userCount}/${m.maxUsers} &middot; Concurrent: ${m.maxConcurrent}</span>
         </div>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-secondary btn-sm" data-action="edit-mgr" data-username="${m.username}" data-maxusers="${m.maxUsers}" data-maxconcurrent="${m.maxConcurrent}">ویرایش محدودیت</button>
-          <button class="btn btn-danger btn-sm" data-action="del-mgr" data-username="${m.username}">حذف</button>
+          <button class="btn btn-secondary btn-sm" data-action="edit-mgr" data-username="${m.username}" data-maxusers="${m.maxUsers}" data-maxconcurrent="${m.maxConcurrent}">Edit Limits</button>
+          <button class="btn btn-danger btn-sm" data-action="del-mgr" data-username="${m.username}">Delete</button>
         </div>`;
       box.appendChild(row);
     });
 
     box.querySelectorAll('[data-action="del-mgr"]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm(`مدیر "${btn.dataset.username}" و تمام کاربران او حذف شوند؟`)) return;
+        if (!confirm(`Delete manager "${btn.dataset.username}" and all their users?`)) return;
         const { ok, data } = await apiFetch(`/api/admin/managers/${btn.dataset.username}`, { method: 'DELETE' });
-        if (ok) { showAlert('مدیر حذف شد'); await loadAdminManagers(); await loadAdminUsers(); }
-        else showAlert(data.error || 'خطا', true);
+        if (ok) { showAlert('Manager deleted'); await loadAdminManagers(); await loadAdminUsers(); }
+        else showAlert(data.error || 'Error', true);
       });
     });
 
     box.querySelectorAll('[data-action="edit-mgr"]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const newMax = prompt('حداکثر تعداد کاربر:', btn.dataset.maxusers);
+        const newMax = prompt('Max users:', btn.dataset.maxusers);
         if (newMax === null) return;
-        const newConc = prompt('حداکثر همزمان:', btn.dataset.maxconcurrent);
+        const newConc = prompt('Max concurrent:', btn.dataset.maxconcurrent);
         if (newConc === null) return;
         apiFetch(`/api/admin/managers/${btn.dataset.username}`, {
           method: 'PATCH',
           body: JSON.stringify({ maxUsers: parseInt(newMax), maxConcurrent: parseInt(newConc) }),
         }).then(({ ok, data }) => {
-          if (ok) { showAlert('محدودیت‌ها بروز شد'); loadAdminManagers(); }
-          else showAlert(data.error || 'خطا', true);
+          if (ok) { showAlert('Limits updated'); loadAdminManagers(); }
+          else showAlert(data.error || 'Error', true);
         });
       });
     });
   }
 
-  el('showAddManagerBtn').addEventListener('click', () => {
-    el('addManagerForm').classList.toggle('hidden');
-  });
+  el('showAddManagerBtn').addEventListener('click', () => el('addManagerForm').classList.toggle('hidden'));
   el('cancelAddManagerBtn').addEventListener('click', () => el('addManagerForm').classList.add('hidden'));
 
   el('doAddManagerBtn').addEventListener('click', async () => {
@@ -235,21 +228,21 @@
       el('addManagerForm').classList.add('hidden');
       el('newMgrUsername').value = '';
       el('newMgrPassword').value = '';
-      showAlert('مدیر جدید ایجاد شد');
+      showAlert('Manager created');
       await loadAdminManagers();
-      await loadAdminUsers(); // refresh manager dropdown
+      await loadAdminUsers();
     } else {
-      showError('addManagerError', data.error || 'خطا');
+      showError('addManagerError', data.error || 'Error');
     }
   });
 
   async function loadAdminUsers() {
     const box = el('adminUsersList');
-    box.innerHTML = 'در حال دریافت...';
+    box.innerHTML = 'Loading...';
     const { ok, data } = await apiFetch('/api/admin/users');
-    if (!ok) { box.textContent = data.error || 'خطا'; return; }
+    if (!ok) { box.textContent = data.error || 'Error'; return; }
     const users = (data.users || []).filter((u) => u.role === 'user');
-    if (!users.length) { box.textContent = 'هیچ کاربری وجود ندارد.'; return; }
+    if (!users.length) { box.textContent = 'No users found.'; return; }
     box.innerHTML = '';
     users.forEach((u) => {
       const row = document.createElement('div');
@@ -258,21 +251,20 @@
       row.innerHTML = `
         <div>
           <strong dir="ltr">${u.username}</strong>
-          <span style="font-size:12px;color:var(--muted);margin-right:8px;">مدیر: ${u.ownerManager || '-'} · شناسه: <span dir="ltr">${agentId}</span></span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">Manager: ${u.ownerManager || '-'} &middot; ID: <span dir="ltr">${agentId}</span></span>
         </div>
-        <button class="btn btn-danger btn-sm" data-action="del-user" data-username="${u.username}">حذف</button>`;
+        <button class="btn btn-danger btn-sm" data-action="del-user" data-username="${u.username}">Delete</button>`;
       box.appendChild(row);
     });
     box.querySelectorAll('[data-action="del-user"]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm(`کاربر "${btn.dataset.username}" حذف شود؟`)) return;
+        if (!confirm(`Delete user "${btn.dataset.username}"?`)) return;
         const { ok, data } = await apiFetch(`/api/manager/users/${btn.dataset.username}`, { method: 'DELETE' });
-        if (ok) { showAlert('کاربر حذف شد'); await loadAdminUsers(); }
-        else showAlert(data.error || 'خطا', true);
+        if (ok) { showAlert('User deleted'); await loadAdminUsers(); }
+        else showAlert(data.error || 'Error', true);
       });
     });
 
-    // populate manager select for add-user form
     const { data: mgrData } = await apiFetch('/api/admin/managers');
     const sel = el('adminNewUserManager');
     sel.innerHTML = '';
@@ -298,28 +290,28 @@
     });
     if (ok) {
       el('adminAddUserForm').classList.add('hidden');
-      showAlert('کاربر ایجاد شد');
+      showAlert('User created');
       await loadAdminUsers();
     } else {
-      showError('adminAddUserError', data.error || 'خطا');
+      showError('adminAddUserError', data.error || 'Error');
     }
   });
 
   async function loadAdminOnline() {
     const box = el('adminOnlineList');
-    box.innerHTML = 'در حال دریافت...';
+    box.innerHTML = 'Loading...';
     const { ok, data } = await apiFetch('/api/admin/online');
-    if (!ok) { box.textContent = data.error || 'خطا'; return; }
+    if (!ok) { box.textContent = data.error || 'Error'; return; }
     const online = data.online || [];
-    if (!online.length) { box.textContent = 'هیچ مدیری وجود ندارد.'; return; }
+    if (!online.length) { box.textContent = 'No managers found.'; return; }
     box.innerHTML = '';
     online.forEach((m) => {
       const section = document.createElement('div');
       section.style.cssText = 'margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border);';
       let usersHtml = m.users.length
-        ? m.users.map((u) => `<div style="padding:4px 8px; font-size:13px;" dir="ltr">• شناسه: <b>${formatAgentId(u.agentId)}</b> — ${u.hostname} (${u.os}) ${u.agentUsername ? `[${u.agentUsername}]` : ''}</div>`).join('')
-        : '<div style="padding:4px 8px; font-size:13px; color:var(--muted);">کاربر آنلاین ندارد</div>';
-      section.innerHTML = `<div style="font-weight:600; margin-bottom:6px;">${m.manager} <span style="font-size:12px;color:var(--muted);">(${m.onlineCount}/${m.maxConcurrent} همزمان)</span></div>${usersHtml}`;
+        ? m.users.map((u) => `<div style="padding:4px 8px; font-size:13px;" dir="ltr">• ID: <b>${formatAgentId(u.agentId)}</b> — ${u.hostname} (${u.os}) ${u.agentUsername ? `[${u.agentUsername}]` : ''}</div>`).join('')
+        : '<div style="padding:4px 8px; font-size:13px; color:var(--muted);">No online users</div>';
+      section.innerHTML = `<div style="font-weight:600; margin-bottom:6px;">${m.manager} <span style="font-size:12px;color:var(--muted);">(${m.onlineCount}/${m.maxConcurrent} concurrent)</span></div>${usersHtml}`;
       box.appendChild(section);
     });
   }
@@ -330,15 +322,14 @@
     hideError('adminPassError');
     const p1 = el('adminNewPass').value;
     const p2 = el('adminNewPass2').value;
-    if (p1 !== p2) { showError('adminPassError', 'رمزها یکسان نیستند'); return; }
+    if (p1 !== p2) { showError('adminPassError', 'Passwords do not match'); return; }
     const { ok, data } = await apiFetch('/api/change-password', {
       method: 'POST',
       body: JSON.stringify({ newPassword: p1 }),
     });
-    if (ok) { showAlert('رمز تغییر کرد'); el('adminNewPass').value = ''; el('adminNewPass2').value = ''; }
-    else showError('adminPassError', data.error || 'خطا');
+    if (ok) { showAlert('Password changed'); el('adminNewPass').value = ''; el('adminNewPass2').value = ''; }
+    else showError('adminPassError', data.error || 'Error');
   });
-
 
   // ── ADMIN UPDATE ───────────────────────────────────────────────────────────
   async function loadCurrentVersion() {
@@ -350,7 +341,7 @@
 
   el('checkUpdateBtn').addEventListener('click', async () => {
     el('checkUpdateBtn').disabled = true;
-    el('checkUpdateBtn').textContent = 'در حال بررسی...';
+    el('checkUpdateBtn').textContent = 'Checking...';
     el('updateResultBox').classList.add('hidden');
     hideError('updateRunError');
 
@@ -362,8 +353,7 @@
         el('updateUpToDate').classList.add('hidden');
         el('updateAvailable').classList.add('hidden');
         el('updateRunning').classList.add('hidden');
-        showError('updateRunError', data.error || 'خطا در بررسی آپدیت');
-        el('updateResultBox').classList.remove('hidden');
+        showError('updateRunError', data.error || 'Failed to check for updates');
         return;
       }
 
@@ -378,23 +368,22 @@
         el('updateLatestVer').textContent = data.latestTag || ('v' + data.latestVersion);
         el('doUpdateVerLabel').textContent = data.latestTag || ('v' + data.latestVersion);
         if (data.publishedAt) {
-          const d = new Date(data.publishedAt);
-          el('updatePublishedAt').textContent = d.toLocaleDateString('fa-IR');
+          el('updatePublishedAt').textContent = new Date(data.publishedAt).toLocaleDateString('en-GB');
         }
-        el('updateChangelog').textContent = data.changelog || '(بدون یادداشت)';
+        el('updateChangelog').textContent = data.changelog || '(no release notes)';
         if (data.htmlUrl) el('updateGhLink').href = data.htmlUrl;
       }
     } catch (err) {
       el('updateResultBox').classList.remove('hidden');
-      showError('updateRunError', 'خطا: ' + err.message);
+      showError('updateRunError', 'Error: ' + err.message);
     } finally {
       el('checkUpdateBtn').disabled = false;
-      el('checkUpdateBtn').textContent = 'بررسی بروزرسانی';
+      el('checkUpdateBtn').textContent = 'Check for Updates';
     }
   });
 
   el('doUpdateBtn').addEventListener('click', async () => {
-    if (!confirm('سرور بروزرسانی و ری‌استارت می‌شود. ادامه می‌دهید؟')) return;
+    if (!confirm('The server will update and restart. Continue?')) return;
 
     el('updateAvailable').classList.add('hidden');
     el('updateUpToDate').classList.add('hidden');
@@ -409,20 +398,18 @@
       });
     } catch {}
 
-    // Poll for server restart — reload when it comes back up
+    // Poll until server comes back after restart
     let attempts = 0;
     const poll = setInterval(async () => {
       attempts++;
-      if (attempts > 60) { clearInterval(poll); return; } // 2 min timeout
+      if (attempts > 60) { clearInterval(poll); return; }
       try {
         const r = await fetch('/api/health');
-        if (r.ok) {
-          clearInterval(poll);
-          setTimeout(() => location.reload(), 1500);
-        }
+        if (r.ok) { clearInterval(poll); setTimeout(() => location.reload(), 1500); }
       } catch {}
     }, 2000);
   });
+
   // ── MANAGER ────────────────────────────────────────────────────────────────
   el('managerLogoutBtn').addEventListener('click', logout);
 
@@ -431,7 +418,7 @@
     const maxUsers = meData.maxUsers || 0;
     const online = meData.onlineCount || 0;
     const maxConc = meData.maxConcurrent || 0;
-    el('managerStats').textContent = `کاربر: ${userCount}/${maxUsers} · آنلاین: ${online}/${maxConc}`;
+    el('managerStats').textContent = `Users: ${userCount}/${maxUsers} · Online: ${online}/${maxConc}`;
   }
 
   function updateMgrDownloadLinks() {
@@ -440,7 +427,6 @@
     el('mgrDlCtrlSh').href = `/download/start-controller.sh${q}`;
     el('mgrDlAgentBat').href = `/download/start-agent.bat${q}`;
     el('mgrDlAgentSh').href = `/download/start-agent.sh${q}`;
-    // Show agent key
     apiFetch('/api/me').then(({ data }) => {
       if (data.agentKey) el('mgrAgentKeyDisplay').textContent = data.agentKey;
     });
@@ -448,30 +434,30 @@
 
   async function loadMgrUsers() {
     const box = el('mgrUsersList');
-    box.innerHTML = 'در حال دریافت...';
+    box.innerHTML = 'Loading...';
     const { ok, data } = await apiFetch('/api/manager/users');
-    if (!ok) { box.textContent = data.error || 'خطا'; return; }
+    if (!ok) { box.textContent = data.error || 'Error'; return; }
     const users = data.users || [];
-    if (!users.length) { box.textContent = 'هیچ کاربری وجود ندارد.'; return; }
+    if (!users.length) { box.textContent = 'No users found.'; return; }
     box.innerHTML = '';
     users.forEach((u) => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;';
-      const agentId = u.fixedAgentId ? formatAgentId(u.fixedAgentId) : '(اولین اتصال)';
+      const agentId = u.fixedAgentId ? formatAgentId(u.fixedAgentId) : '(first connect)';
       row.innerHTML = `
         <div>
           <strong dir="ltr">${u.username}</strong>
-          <span style="font-size:12px;color:var(--muted);margin-right:8px;">شناسه: <span dir="ltr">${agentId}</span></span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">ID: <span dir="ltr">${agentId}</span></span>
         </div>
-        <button class="btn btn-danger btn-sm" data-action="del-user" data-username="${u.username}">حذف</button>`;
+        <button class="btn btn-danger btn-sm" data-action="del-user" data-username="${u.username}">Delete</button>`;
       box.appendChild(row);
     });
     box.querySelectorAll('[data-action="del-user"]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm(`کاربر "${btn.dataset.username}" حذف شود؟`)) return;
+        if (!confirm(`Delete user "${btn.dataset.username}"?`)) return;
         const { ok, data } = await apiFetch(`/api/manager/users/${btn.dataset.username}`, { method: 'DELETE' });
-        if (ok) { showAlert('کاربر حذف شد'); await loadMgrUsers(); }
-        else showAlert(data.error || 'خطا', true);
+        if (ok) { showAlert('User deleted'); await loadMgrUsers(); }
+        else showAlert(data.error || 'Error', true);
       });
     });
   }
@@ -489,34 +475,33 @@
     });
     if (ok) {
       el('mgrAddUserForm').classList.add('hidden');
-      showAlert('کاربر ایجاد شد');
+      showAlert('User created');
       await loadMgrUsers();
-      // refresh stats
       const { data: me } = await apiFetch('/api/me');
       if (me) updateManagerStats(me);
     } else {
-      showError('mgrAddUserError', data.error || 'خطا');
+      showError('mgrAddUserError', data.error || 'Error');
     }
   });
 
   async function loadMgrOnline() {
     const box = el('mgrOnlineList');
-    box.innerHTML = 'در حال دریافت...';
+    box.innerHTML = 'Loading...';
     const { ok, data } = await apiFetch('/api/manager/online');
-    if (!ok) { box.textContent = data.error || 'خطا'; return; }
+    if (!ok) { box.textContent = data.error || 'Error'; return; }
     const users = data.users || [];
-    if (!users.length) { box.textContent = 'کاربری وجود ندارد.'; return; }
+    if (!users.length) { box.textContent = 'No users found.'; return; }
     box.innerHTML = '';
     users.forEach((u) => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);';
       const idText = u.fixedAgentId ? formatAgentId(u.fixedAgentId) : '---';
       const statusColor = u.online ? '#4ade80' : 'var(--muted)';
-      const statusText = u.online ? `آنلاین — ${u.hostname} (${u.os})` : 'آفلاین';
+      const statusText = u.online ? `Online — ${u.hostname} (${u.os})` : 'Offline';
       row.innerHTML = `
         <div>
           <strong dir="ltr">${u.username}</strong>
-          <span style="font-size:12px;color:var(--muted);margin-right:8px;">شناسه: <span dir="ltr">${idText}</span></span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">ID: <span dir="ltr">${idText}</span></span>
         </div>
         <span style="font-size:13px; color:${statusColor};">${statusText}</span>`;
       box.appendChild(row);
@@ -529,25 +514,25 @@
     hideError('mgrPassError');
     const p1 = el('mgrNewPass').value;
     const p2 = el('mgrNewPass2').value;
-    if (p1 !== p2) { showError('mgrPassError', 'رمزها یکسان نیستند'); return; }
+    if (p1 !== p2) { showError('mgrPassError', 'Passwords do not match'); return; }
     const { ok, data } = await apiFetch('/api/change-password', {
       method: 'POST',
       body: JSON.stringify({ newPassword: p1 }),
     });
-    if (ok) { showAlert('رمز تغییر کرد'); el('mgrNewPass').value = ''; el('mgrNewPass2').value = ''; }
-    else showError('mgrPassError', data.error || 'خطا');
+    if (ok) { showAlert('Password changed'); el('mgrNewPass').value = ''; el('mgrNewPass2').value = ''; }
+    else showError('mgrPassError', data.error || 'Error');
   });
 
   el('mgrRotateKeyBtn').addEventListener('click', async () => {
     hideError('mgrRotateKeyError');
-    if (!confirm('کلید رمزگذاری تعویض شود؟ فایل‌های ایجنت قدیمی کار نخواهند کرد.')) return;
+    if (!confirm('Rotate encryption key? Old agent files will stop working.')) return;
     const { ok, data } = await apiFetch('/api/rotate-agent-key', { method: 'POST', body: JSON.stringify({}) });
     if (ok) {
-      showAlert('کلید جدید تولید شد');
+      showAlert('New key generated');
       el('mgrAgentKeyDisplay').textContent = data.agentKey;
       updateMgrDownloadLinks();
     } else {
-      showError('mgrRotateKeyError', data.error || 'خطا');
+      showError('mgrRotateKeyError', data.error || 'Error');
     }
   });
 
@@ -556,14 +541,20 @@
     const target = el('mgrChgUserTarget').value.trim();
     const p1 = el('mgrChgUserPass').value;
     const p2 = el('mgrChgUserPass2').value;
-    if (!target) { showError('mgrChgUserPassError', 'نام کاربری را وارد کنید'); return; }
-    if (p1 !== p2) { showError('mgrChgUserPassError', 'رمزها یکسان نیستند'); return; }
+    if (!target) { showError('mgrChgUserPassError', 'Enter a username'); return; }
+    if (p1 !== p2) { showError('mgrChgUserPassError', 'Passwords do not match'); return; }
     const { ok, data } = await apiFetch('/api/change-password', {
       method: 'POST',
       body: JSON.stringify({ targetUsername: target, newPassword: p1 }),
     });
-    if (ok) { showAlert('رمز کاربر تغییر کرد'); el('mgrChgUserTarget').value = ''; el('mgrChgUserPass').value = ''; el('mgrChgUserPass2').value = ''; }
-    else showError('mgrChgUserPassError', data.error || 'خطا');
+    if (ok) {
+      showAlert("User's password changed");
+      el('mgrChgUserTarget').value = '';
+      el('mgrChgUserPass').value = '';
+      el('mgrChgUserPass2').value = '';
+    } else {
+      showError('mgrChgUserPassError', data.error || 'Error');
+    }
   });
 
   // ── USER ───────────────────────────────────────────────────────────────────
@@ -579,13 +570,13 @@
     hideError('userPassError');
     const p1 = el('userNewPass').value;
     const p2 = el('userNewPass2').value;
-    if (p1 !== p2) { showError('userPassError', 'رمزها یکسان نیستند'); return; }
+    if (p1 !== p2) { showError('userPassError', 'Passwords do not match'); return; }
     const { ok, data } = await apiFetch('/api/change-password', {
       method: 'POST',
       body: JSON.stringify({ newPassword: p1 }),
     });
-    if (ok) { showAlert('رمز تغییر کرد'); el('userNewPass').value = ''; el('userNewPass2').value = ''; }
-    else showError('userPassError', data.error || 'خطا');
+    if (ok) { showAlert('Password changed'); el('userNewPass').value = ''; el('userNewPass2').value = ''; }
+    else showError('userPassError', data.error || 'Error');
   });
 
   // ── Bootstrap ──────────────────────────────────────────────────────────────
