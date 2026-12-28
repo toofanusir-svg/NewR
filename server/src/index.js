@@ -63,20 +63,20 @@ function extractToken(req) {
 function requireAuth(req, res, next) {
   const token = extractToken(req);
   const user = auth.verifyToken(token);
-  if (!user) return res.status(401).json({ ok: false, error: 'احراز هویت لازم است' });
+  if (!user) return res.status(401).json({ ok: false, error: 'Authentication required' });
   req.user = user;
   return next();
 }
 
 function requireAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'admin')
-    return res.status(403).json({ ok: false, error: 'فقط ادمین مجاز است' });
+    return res.status(403).json({ ok: false, error: 'Admin access required' });
   return next();
 }
 
 function requireManagerOrAdmin(req, res, next) {
   if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'manager'))
-    return res.status(403).json({ ok: false, error: 'دسترسی کافی ندارید' });
+    return res.status(403).json({ ok: false, error: 'Insufficient permissions' });
   return next();
 }
 
@@ -101,7 +101,7 @@ function requireAuthOrAgentKey(req, res, next) {
     const owner = findOwnerByAgentKey(key);
     if (owner) { req.agentKeyOwner = owner; return next(); }
   }
-  return res.status(401).json({ ok: false, error: 'احراز هویت لازم است' });
+  return res.status(401).json({ ok: false, error: 'Authentication required' });
 }
 
 function findOwnerByAgentKey(key) {
@@ -109,6 +109,13 @@ function findOwnerByAgentKey(key) {
   for (const user of auth.users.values()) {
     if ((user.role === 'admin' || user.role === 'manager') && user.agentKey === key) {
       return user.username;
+    }
+  }
+  // Backward compat: old single global key (env var or legacy agent.key file)
+  const legacyKey = process.env.NEWRDP_AGENT_KEY || '';
+  if (legacyKey && key === legacyKey) {
+    for (const user of auth.users.values()) {
+      if (user.role === 'admin') return user.username;
     }
   }
   return null;
@@ -556,7 +563,7 @@ wss.on('connection', (ws, req) => {
             const existingAgent = userRecord.fixedAgentId ? store.agents.get(userRecord.fixedAgentId) : null;
             const alreadyOnline = existingAgent && !existingAgent.disconnectedAt;
             if (!alreadyOnline && currentOnline >= managerRecord.maxConcurrent) {
-              sendJson(ws, { type: 'error', code: 'CONCURRENT_LIMIT', message: `حداکثر ${managerRecord.maxConcurrent} کاربر همزمان مجاز است` });
+              sendJson(ws, { type: 'error', code: 'CONCURRENT_LIMIT', message: `Max ${managerRecord.maxConcurrent} concurrent users allowed` });
               ws.close(4002, 'Concurrent limit reached');
               return;
             }
@@ -673,7 +680,7 @@ wss.on('connection', (ws, req) => {
         const sess = store.closeSession(msg.sessionId);
         if (!sess) return;
         const ctrl = store.controllers.get(sess.controllerId);
-        if (ctrl) sendJson(ctrl.ws, { type: 'session_rejected', sessionId: sess.sessionId, reason: msg.reason || 'کاربر رد کرد' });
+        if (ctrl) sendJson(ctrl.ws, { type: 'session_rejected', sessionId: sess.sessionId, reason: msg.reason || 'User declined' });
         return;
       }
 
