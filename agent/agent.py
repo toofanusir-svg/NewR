@@ -692,8 +692,8 @@ class NewRDPAgentV2:
                 async with websockets.connect(
                     self.server_url,
                     max_size=20 * 1024 * 1024,
-                    ping_interval=20,
-                    ping_timeout=20,
+                    ping_interval=25,
+                    ping_timeout=60,
                 ) as ws:
                     self.ws = ws
                     backoff = 1.0
@@ -734,25 +734,36 @@ class NewRDPAgentV2:
                                 udp_port = int(msg.get("udpPort", 8080))
                                 probe_token = msg.get("probeToken", "")
 
-                                pub_ep = await self.loop.run_in_executor(
-                                    None, self.transport.probe_server, self.server_host, udp_port, probe_token
-                                )
-                                await ws.send(
-                                    json.dumps(
-                                        {
-                                            "type": "update_endpoints",
-                                            "localEndpoints": self.transport.get_local_endpoints(),
-                                        }
-                                    )
-                                )
-                                self.status_text = "آماده اتصال (آنلاین)"
+                                # Show ID and status immediately — do NOT block waiting for UDP probe
+                                self.status_text = "Online (ready)"
                                 print("=" * 52)
                                 print(" NewRDP v2 Agent Online")
                                 print(f" Session ID : {format_session_id(self.session_id_9digit)}")
                                 print(f" Unattended : {self.pin or '(consent prompt required)'}")
-                                print(f" Public UDP : {pub_ep or 'Unavailable (Relay fallback)'}")
                                 print("=" * 52)
                                 self._notify_ui()
+
+                                # Send local endpoints immediately so controller can start
+                                await ws.send(json.dumps({
+                                    "type": "update_endpoints",
+                                    "localEndpoints": self.transport.get_local_endpoints(),
+                                }))
+
+                                # Run UDP probe in background — does NOT block websocket ping/pong
+                                async def _do_probe(_ws=ws, _host=self.server_host, _port=udp_port, _token=probe_token):
+                                    try:
+                                        pub_ep = await asyncio.get_running_loop().run_in_executor(
+                                            None, self.transport.probe_server, _host, _port, _token
+                                        )
+                                        print(f" Public UDP : {pub_ep or 'Unavailable (Relay fallback)'}")
+                                        if _ws.open:
+                                            await _ws.send(json.dumps({
+                                                "type": "update_endpoints",
+                                                "localEndpoints": self.transport.get_local_endpoints(),
+                                            }))
+                                    except Exception:
+                                        pass
+                                asyncio.create_task(_do_probe())
 
                             elif mtype == "session_invite":
                                 asyncio.create_task(self._handle_invite(ws, msg))

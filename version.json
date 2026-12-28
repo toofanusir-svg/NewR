@@ -1,5 +1,1 @@
-{
-  "version": "2.1.0",
-  "releaseDate": "2026-12-28",
-  "changelog": "سیستم مدیریت چندسطحی (admin/manager/user)، شناسه ثابت کاربر، کلید رمزگذاری اختصاصی per-manager، پنل وب سه‌گانه، اسکریپت نصب/حذف/نصب‌مجدد"
-}
+{"version":"2.1.1","releaseDate":"2026-12-28","changelog":"fix: agent UDP probe runs in background - no longer blocks WebSocket ping/pong behind NAT"}
